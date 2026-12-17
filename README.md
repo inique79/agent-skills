@@ -29,6 +29,8 @@ Point it at a folder before you deliver or upload, and get a pass/warn/fail repo
 
 [Buy Vertical Video Preflight — $9](https://buy.polar.sh/polar_cl_23W11otEKAcjcFroNgB7lwedYDL0mdm6m14JE2GTKVl)
 
+**Try it free first:** [Vertical Video Preflight Lite v0.1.0](https://github.com/inique79/agent-skills/releases/tag/vertical-video-preflight-lite-v0.1.0) (MIT) checks aspect ratio, resolution, frame rate, length, codec, pixel format, faststart, loudness and true peak, and prints PASS/WARN/FAIL in the terminal. It does not detect silence, black or frozen frames, check captions or safe zones, write reports, or make fixed copies.
+
 ---
 
 ## Cue Tempo Fit
