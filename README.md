@@ -31,6 +31,68 @@ Point it at a folder before you deliver or upload, and get a pass/warn/fail repo
 
 **Try it free first:** [Vertical Video Preflight Lite v0.1.0](https://github.com/inique79/agent-skills/releases/tag/vertical-video-preflight-lite-v0.1.0) (MIT) checks aspect ratio, resolution, frame rate, length, codec, pixel format, faststart, loudness and true peak, and prints PASS/WARN/FAIL in the terminal. It does not detect silence, black or frozen frames, check captions or safe zones, write reports, or make fixed copies.
 
+### See it run
+
+These are real runs on the sample videos that come with each package. Times are from one Apple Silicon Mac and will differ on your machine.
+
+**Free Lite version:** one command, terminal only (0.54 s for 3 short files):
+
+```text
+$ python3 vertical-video-preflight-lite/scripts/quick_check.py lite_samples
+[FAIL] hot_444.mp4
+    FAIL: true peak +6.1 dBTP is above -1 dBTP (may distort after upload)
+    WARN: pixel format yuv444p (yuv420p avoids odd colors after upload)
+    WARN: no faststart (moov atom at the end); re-export with 'fast start' / 'web optimized'
+    WARN: loudness -4.5 LUFS (target -14 ±2)
+[PASS] ok.mp4
+[FAIL] wide_long.mp4
+    FAIL: aspect 1280x720 is not 9:16 (re-frame in your editor)
+    FAIL: length 190.0 s is over 180 s for preset 'all'
+    WARN: loudness -35.8 LUFS (target -14 ±2)
+
+3 file(s): 2 FAIL, 0 WARN, 1 PASS  (preset: all)
+```
+
+**Paid version:** the same idea, plus captions, silence, black and frozen frames, and fixed copies (16.2 s wall time for 4 files with `--fix`):
+
+```text
+$ python3 vertical-video-preflight/scripts/preflight.py preflight_samples --fix
+[1/4] frozen_middle.mp4 ...
+    → WARN
+      [WARN] frozen frames at 4.0–8.0s (4.0s)
+[2/4] good_vertical.mp4 ...
+    → FAIL
+      [WARN] captions too fast to read (>17cps) 1: #2 (2.4s) 108cps
+      [WARN] caption lines too long 2: #2 (2.4s) 78/42 chars; #3 (5.0s) 35/18 chars
+      [FAIL] caption times overlap 1: #2 (2.4s)
+      [WARN] captions run past the end of the video 1: #4 (19.0s)
+[4/4] loud_blackstart.mp4 ...
+    → FAIL
+      [WARN] pixel format yuv444p (yuv420p recommended, colors may shift)
+      [WARN] moov atom is at the end of the file (no faststart)
+      [WARN] loudness -0.1 LUFS (target -14.0±2.0)
+      [FAIL] true peak 0.1 dBTP > -1.0 (distortion risk after platform encoding)
+      [WARN] 1.50s of silence at the start (the hook comes in late)
+      [WARN] black frames at the start (1.50s)
+      fixed copy: loud_blackstart.mp4.fixed.mp4 (video h264/yuv444p -> h264/yuv420p, loudness -0.1 LUFS -> -14.0 LUFS, true peak -13.8 dBTP (linear loudnorm), faststart)
+
+report: preflight_samples/preflight_report/report.html  (FAIL 3 / total 4)
+```
+
+(Excerpt: `horizontal_long.mp4` and the other fixed-copy lines are left out.)
+
+Re-checking the fixed copies shows what `--fix` can and cannot repair. Loudness and format problems are gone. The black frames and silence at the start remain, because they need an edit:
+
+```text
+$ python3 vertical-video-preflight/scripts/preflight.py preflight_samples/preflight_report
+[4/4] loud_blackstart.mp4.fixed.mp4 ...
+    → WARN
+      [WARN] 1.50s of silence at the start (the hook comes in late)
+      [WARN] black frames at the start (1.50s)
+```
+
+The bundled self-test passed 23 of 23 checks on this machine (`examples/run_regression.py`, 23.1 s).
+
 ---
 
 ## Cue Tempo Fit
